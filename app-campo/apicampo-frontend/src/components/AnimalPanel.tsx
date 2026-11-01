@@ -11,6 +11,7 @@ import { EditAnimalForm } from "./EditAnimalForm";
 import { ObservationItem } from "./ObservationItem";
 import { DeleteButton } from "./DeleteButton";
 import { AssignLote } from "./AssignLote";
+import { StateBadge } from "./StateBadge";
 
 interface Props {
   animal: AnimalDto;
@@ -89,6 +90,8 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
           </Button>
         </div>
         <dl className="grid grid-cols-2 gap-y-2 mt-4 text-sm">
+          <dt className="text-[var(--color-text-muted)]">Estado</dt>
+          <dd>{animal.state ? <StateBadge state={animal.state} /> : "—"}</dd>
           <dt className="text-[var(--color-text-muted)]">Categoría</dt>
           <dd>{nameOf(animal.idCategory)}</dd>
           <dt className="text-[var(--color-text-muted)]">Último peso</dt>
@@ -97,7 +100,7 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
           <dd>{animal.creationDate ?? "—"}</dd>
         </dl>
 
-         <AssignLote animal={animal} onUpdated={onUpdated} />
+        <AssignLote animal={animal} onUpdated={onUpdated} />
 
         <div className="flex gap-3 mt-4">
           <Button

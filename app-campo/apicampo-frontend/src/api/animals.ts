@@ -5,8 +5,9 @@ import type { AnimalDto } from "../types";
 // (peso, fecha de alta, etc.) alcanza con agregar un campo acá, sin tocar
 // las llamadas existentes.
 export interface AnimalFilters {
-  category?: string;
-  lote?: string;
+  category?: string; // nombre de la categoría
+  lote?: string; // nombre del lote
+  state?: string; // ACTIVO | VENTA | MUERTE
 }
 
 export const animalsApi = {
@@ -16,6 +17,7 @@ export const animalsApi = {
       params: {
         ...(filters?.category ? { category: filters.category } : {}),
         ...(filters?.lote ? { lote: filters.lote } : {}),
+        ...(filters?.state ? { state: filters.state } : {}),
       },
     });
     return data;
@@ -38,7 +40,7 @@ export const animalsApi = {
     return data;
   },
 
-    // Endpoint dedicado: el PUT /animal/{id} no toca el lote. Con idLote null
+  // Endpoint dedicado: el PUT /animal/{id} no toca el lote. Con idLote null
   // se saca al animal de su lote actual.
   assignLote: async (idAnimal: number, idLote: number | null): Promise<AnimalDto> => {
     const { data } = await apiClient.put<AnimalDto>(`/animal/${idAnimal}/lote`, { idLote });

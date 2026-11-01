@@ -4,10 +4,10 @@ type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-[var(--color-accent)] text-[#1c1b18] hover:bg-[var(--color-accent-hover)] font-semibold",
+    "bg-[var(--color-accent)] text-[var(--color-on-solid)] hover:bg-[var(--color-accent-hover)] font-semibold",
   secondary:
     "bg-[var(--color-surface-2)] text-[var(--color-text)] border border-[var(--color-border)] hover:border-[var(--color-accent)]",
-  danger: "bg-[var(--color-danger)] text-[#1c1b18] hover:brightness-110 font-semibold",
+  danger: "bg-[var(--color-danger)] text-[var(--color-on-solid)] hover:brightness-110 font-semibold",
   ghost: "bg-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]",
 };
 
@@ -60,7 +60,7 @@ export const inputClass =
 export function Banner({ kind, children }: { kind: "error" | "info"; children: ReactNode }) {
   const styles =
     kind === "error"
-      ? "bg-[var(--color-danger)]/15 border-[var(--color-danger)] text-[#f1ede4]"
-      : "bg-[var(--color-accent)]/15 border-[var(--color-accent)] text-[#f1ede4]";
+      ? "bg-[var(--color-danger)]/15 border-[var(--color-danger)] text-[var(--color-text)]"
+      : "bg-[var(--color-accent)]/15 border-[var(--color-accent)] text-[var(--color-text)]";
   return <div className={`border rounded-lg px-4 py-3 text-sm ${styles}`}>{children}</div>;
 }

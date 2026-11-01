@@ -16,8 +16,8 @@ public class AnimalController {
     }
 
     @GetMapping("")
-    public ResponseEntity<?> getAllAnimal(@RequestParam(required = false) String category, @RequestParam(required = false) String lote) {
-        return ResponseEntity.ok(this.service.getAllAnimal(category, lote));
+    public ResponseEntity<?> getAllAnimal(@RequestParam(required = false) String category, @RequestParam(required = false) String lote, @RequestParam(required = false) String state) {
+        return ResponseEntity.ok(this.service.getAllAnimal(category, lote, state));
     }
 
     @GetMapping("/caravan/{nro}")

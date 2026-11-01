@@ -8,6 +8,8 @@ import { Card, Banner } from "../components/ui";
 import { AnimalPanel } from "../components/AnimalPanel";
 import { CategorySelect } from "../components/CategorySelect";
 import { LoteSelect } from "../components/LoteSelect";
+import { StateSelect } from "../components/StateSelect";
+import { StateBadge } from "../components/StateBadge";
 
 export function AnimalsListPage() {
   const { nameOf } = useCategories();
@@ -18,6 +20,7 @@ export function AnimalsListPage() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [loteFilter, setLoteFilter] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -25,7 +28,7 @@ export function AnimalsListPage() {
     setError(null);
     setExpandedId(null);
     animalsApi
-      .getAll({ category: categoryFilter, lote: loteFilter })
+      .getAll({ category: categoryFilter, lote: loteFilter, state: stateFilter })
       .then((data) => {
         if (!cancelled) setAnimals(data);
       })
@@ -38,7 +41,7 @@ export function AnimalsListPage() {
     return () => {
       cancelled = true;
     };
-  }, [categoryFilter, loteFilter]);
+  }, [categoryFilter, loteFilter, stateFilter]);
 
   const updateAnimalInList = (updated: AnimalDto) => {
     setAnimals((prev) => prev.map((a) => (a.idAnimal === updated.idAnimal ? updated : a)));
@@ -59,6 +62,9 @@ export function AnimalsListPage() {
           emptyLabel="Todos los lotes"
           valueBy="name"
         />
+        <div className="col-span-2">
+          <StateSelect value={stateFilter} onChange={setStateFilter} emptyLabel="Todos los estados" />
+        </div>
       </div>
 
       {loading && <p className="text-sm text-[var(--color-text-muted)]">Cargando…</p>}
@@ -66,7 +72,7 @@ export function AnimalsListPage() {
       {!loading && !error && animals.length === 0 && (
         <Card>
           <p className="text-sm text-[var(--color-text-muted)]">
-            {categoryFilter || loteFilter
+            {categoryFilter || loteFilter || stateFilter
               ? "No hay animales que coincidan con los filtros."
               : "Todavía no hay animales cargados. Escaneá una caravana para crear el primero."}
           </p>
@@ -99,7 +105,10 @@ export function AnimalsListPage() {
                              transition-colors"
                 >
                   <div>
-                    <p className="font-mono text-xl font-bold">{animal.caravanNumber}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-mono text-xl font-bold">{animal.caravanNumber}</p>
+                      <StateBadge state={animal.state} />
+                    </div>
                     <p className="text-sm text-[var(--color-text-muted)]">{nameOf(animal.idCategory)} · {loteNameOf(animal.idLote)}</p>
                   </div>
                   <span className="text-[var(--color-text-muted)]">›</span>

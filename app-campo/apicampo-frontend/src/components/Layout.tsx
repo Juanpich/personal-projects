@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { canManageUsers } from "../config/permissions";
+import { ROLES, canManageUsers } from "../config/permissions";
 import { Button } from "./ui";
+import { ThemeToggle } from "./ThemeToggle";
 
 const tabs: { to: string; label: string; end?: boolean; manageUsersOnly?: boolean }[] = [
   { to: "/", label: "Escanear", end: true },
@@ -13,16 +14,32 @@ const tabs: { to: string; label: string; end?: boolean; manageUsersOnly?: boolea
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { logout, roles } = useAuth();
+  const { logout, roles, username } = useAuth();
+  const roleLabel = ROLES.find((r) => r.value === roles[0])?.label ?? roles[0];
   const visibleTabs = tabs.filter((t) => !t.manageUsersOnly || canManageUsers(roles));
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
         <span className="font-bold text-lg">Traza Campo</span>
-        <Button variant="ghost" onClick={logout} className="!py-1.5 !px-3 text-sm">
-          Salir
-        </Button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          {username && (
+            <div
+              className="flex items-center gap-1.5 px-1 text-sm text-[var(--color-text-muted)] min-w-0"
+              title={roleLabel ? `${username} · ${roleLabel}` : username}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+              </svg>
+              <span className="truncate max-w-[6rem] sm:max-w-[12rem] text-[var(--color-text)]">{username}</span>
+            </div>
+          )}
+          <Button variant="ghost" onClick={logout} className="!py-1.5 !px-3 text-sm">
+            Salir
+          </Button>
+        </div>
       </header>
 
       <nav className="flex overflow-x-auto border-b border-[var(--color-border)] px-2">

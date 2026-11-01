@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from "react";
 import { authApi } from "../api/auth";
 import { extractErrorMessage } from "../api/client";
-import { rolesFromToken } from "../utils/jwt";
+import { rolesFromToken, usernameFromToken } from "../utils/jwt";
 import { hasWriteAccess } from "../config/permissions";
 
 /**
@@ -35,6 +35,7 @@ export function clearAuthToken(): void {
 interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
+  username: string | null;
   roles: string[];
   canWrite: boolean;
   loading: boolean;
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
   }, [logout]);
 
+  const username = useMemo(() => usernameFromToken(token), [token]);
   const roles = useMemo(() => (token ? rolesFromToken(token) : []), [token]);
   const canWrite = useMemo(() => hasWriteAccess(roles), [roles]);
   const isAuthenticated = token !== null;
@@ -95,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         token,
         isAuthenticated,
+        username,
         roles,
         canWrite,
         loading,

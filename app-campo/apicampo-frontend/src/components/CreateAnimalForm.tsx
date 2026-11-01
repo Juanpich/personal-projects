@@ -2,9 +2,10 @@ import { useState, type FormEvent } from "react";
 import { animalsApi } from "../api/animals";
 import { extractErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import type { AnimalDto } from "../types";
+import type { AnimalDto, AnimalState } from "../types";
 import { Button, Card, Field, inputClass, Banner } from "./ui";
 import { CategorySelect } from "./CategorySelect";
+import { StateSelect } from "./StateSelect";
 
 interface Props {
   caravanNumber: string;
@@ -15,6 +16,7 @@ interface Props {
 export function CreateAnimalForm({ caravanNumber, onCreated, onCancel }: Props) {
   const { canWrite } = useAuth();
   const [idCategory, setIdCategory] = useState<string>("");
+  const [state, setState] = useState<AnimalState>("ACTIVO");
   const [lastWeight, setLastWeight] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +30,7 @@ export function CreateAnimalForm({ caravanNumber, onCreated, onCancel }: Props) 
         caravanNumber: Number(caravanNumber),
         idCategory: idCategory ? Number(idCategory) : null,
         lastWeight: lastWeight ? Number(lastWeight) : 0,
+        state,
       });
       onCreated(animal);
     } catch (err) {
@@ -43,6 +46,9 @@ export function CreateAnimalForm({ caravanNumber, onCreated, onCancel }: Props) 
       <form onSubmit={handleSubmit}>
         <Field label="Categoría (opcional)">
           <CategorySelect value={idCategory} onChange={setIdCategory} emptyLabel="Sin categoría" valueBy="id" />
+        </Field>
+        <Field label="Estado">
+          <StateSelect value={state} onChange={(v) => setState(v as AnimalState)} />
         </Field>
         <Field label="Último peso, kg (opcional)">
           <input

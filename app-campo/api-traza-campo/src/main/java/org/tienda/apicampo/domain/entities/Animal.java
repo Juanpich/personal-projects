@@ -28,16 +28,19 @@ public class Animal {
     private Lote lote;
 
     private LocalDate creationDate;
+    @Enumerated(EnumType.STRING)
+    private State state;
 
-    private double lastWeight;
+    private Double lastWeight;
 
-    public Animal(Long idAnimal, Long caravan_number, LocalDate creation_date, double last_weight, Category idCategory, Lote lote) {
+    public Animal(Long idAnimal, Long caravan_number, LocalDate creation_date, Double last_weight, Category idCategory, Lote lote, State state) {
         this.idAnimal = idAnimal;
         this.caravanNumber = caravan_number;
         this.creationDate = creation_date;
         this.lastWeight = last_weight;
         this.category =  idCategory;
         this.lote = lote;
+        this.state = state;
     }
 
     @PrePersist

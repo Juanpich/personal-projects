@@ -39,3 +39,9 @@ export function rolesFromToken(token: string | null): string[] {
     .map((r) => r.trim())
     .filter(Boolean);
 }
+
+// El subject del token es el username (ver TokenProvider.createToken en el backend).
+export function usernameFromToken(token: string | null): string | null {
+  if (!token) return null;
+  return decodeJwtPayload(token)?.sub ?? null;
+}

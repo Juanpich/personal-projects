@@ -26,7 +26,7 @@
 
 
 /* Estilo Táctico / Ámbar*/
-:root {
+/*:root {
   --color-bg: #121212;
   --color-surface: #1E1E1E;
   --color-surface-2: #2C2C2C;
@@ -37,7 +37,7 @@
   --color-text: #FFFFFF;
   --color-text-muted: #B0B0B0;
   --color-border: #3A3A3A;
-}
+}*/
 
 /*Estilo Marino / Ciber*/
 /*:root {
@@ -66,6 +66,42 @@
   --color-border: #D5D0C5;
 }*/
 
+/*Modo claro y oscuro*/
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #1c1b18;
+  --color-surface: #2a2822;
+  --color-surface-2: #34312a;
+  --color-accent: #c97c3d;
+  --color-accent-hover: #d98f52;
+  --color-on-solid: #1c1b18; /* texto sobre botones de acento / peligro */
+  --color-success: #6b8e4e;
+  --color-danger: #c4453a;
+  --color-text: #f1ede4;
+  --color-text-muted: #a89f8f;
+  --color-border: #423e35;
+}
+
+/*
+  Tema claro: mismos nombres de variable, así ningún componente cambia.
+  Acento y peligro más oscuros para mantener contraste sobre fondo claro,
+  con texto blanco encima.
+*/
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f6f3ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #efeadf;
+  --color-accent: #a8561a;
+  --color-accent-hover: #934a14;
+  --color-on-solid: #ffffff;
+  --color-success: #4f7a35;
+  --color-danger: #b3362b;
+  --color-text: #1f1d18;
+  --color-text-muted: #6b6354;
+  --color-border: #d9d2c3;
+}
 
 
 html,

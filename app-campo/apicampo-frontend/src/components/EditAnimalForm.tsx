@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { animalsApi } from "../api/animals";
 import { extractErrorMessage } from "../api/client";
-import type { AnimalDto } from "../types";
+import type { AnimalDto, AnimalState } from "../types";
 import { Button, Card, Field, inputClass, Banner } from "./ui";
 import { CaravanNumberInput } from "./CaravanNumberInput";
 import { CategorySelect } from "./CategorySelect";
+import { StateSelect } from "./StateSelect";
 
 interface Props {
   animal: AnimalDto;
@@ -15,6 +16,7 @@ interface Props {
 export function EditAnimalForm({ animal, onSaved, onCancel }: Props) {
   const [caravanNumber, setCaravanNumber] = useState(String(animal.caravanNumber));
   const [idCategory, setIdCategory] = useState<string>(animal.idCategory ? String(animal.idCategory) : "");
+  const [state, setState] = useState<string>(animal.state ?? "");
   const [lastWeight, setLastWeight] = useState<string>(animal.lastWeight ? String(animal.lastWeight) : "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function EditAnimalForm({ animal, onSaved, onCancel }: Props) {
         caravanNumber: Number(caravanNumber),
         idCategory: idCategory ? Number(idCategory) : null,
         lastWeight: lastWeight ? Number(lastWeight) : 0,
+        state: (state || null) as AnimalState | null,
       });
       onSaved(updated);
     } catch (err) {
@@ -52,6 +55,14 @@ export function EditAnimalForm({ animal, onSaved, onCancel }: Props) {
           <CategorySelect value={idCategory} onChange={setIdCategory} emptyLabel="Sin categoría" valueBy="id" />
         </Field>
 
+        <Field label="Estado">
+          {/* Animales viejos pueden no tener estado: solo en ese caso se ofrece la opción vacía. */}
+          <StateSelect
+            value={state}
+            onChange={setState}
+            emptyLabel={animal.state ? undefined : "Sin estado"}
+          />
+        </Field>
         <Field label="Último peso, kg">
           <input
             type="number"

@@ -4,9 +4,7 @@ package org.tienda.apicampo.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.tienda.apicampo.domain.dto.AnimalDto;
-import org.tienda.apicampo.domain.entities.Animal;
-import org.tienda.apicampo.domain.entities.Category;
-import org.tienda.apicampo.domain.entities.Lote;
+import org.tienda.apicampo.domain.entities.*;
 import org.tienda.apicampo.domain.exceptions.*;
 import org.tienda.apicampo.repository.AnimalRepository;
 import org.tienda.apicampo.repository.CategoryRepository;
@@ -30,12 +28,21 @@ public class AnimalService {
     }
 
     @Transactional(readOnly = true)
-    public List<AnimalDto> getAllAnimal(String category, String lote) {
-        if((category == null || category.isEmpty()) && (lote == null || lote.isEmpty()))
-            return this.repository.findAll().stream().map(AnimalDto :: new).toList();
-        else{
-            return this.repository.findAllByCategoryAndLote(category, lote);
+    public List<AnimalDto> getAllAnimal(String category, String lote, String state) {
+        // 1. Si vienen vacíos o nulos, los transformamos en null para que la query los ignore
+        String categoryParam = (category == null || category.trim().isEmpty()) ? null : category;
+        String loteParam = (lote == null || lote.trim().isEmpty()) ? null : lote;
+
+        // 2. Evaluamos el state de forma segura para evitar NullPointerException si viene null
+        State stateS = null;
+        if (state != null && !state.trim().isEmpty()) {
+            stateS = State.valueOf(state.toUpperCase());
         }
+
+        // 3. Llamamos directamente a la query.
+        // Como tu JPQL usa "(:param IS NULL OR ...)", manejará automáticamente
+        // si mandaste 1, 2, los 3 filtros o ninguno.
+        return this.repository.findAllByCategoryAndLoteAndState(categoryParam, loteParam, stateS);
     }
 
     @Transactional
@@ -62,6 +69,15 @@ public class AnimalService {
         if(animalDto.getLastWeight() != 0.0 ){
             newAnimal.setLastWeight(animalDto.getLastWeight());
         }
+        //TODO si el estado es null asignar activo
+        if(animalDto.getState() != null) {
+            try {
+                State newState = State.valueOf(animalDto.getState().toString().toUpperCase());
+                newAnimal.setState(newState);
+            } catch (IllegalArgumentException | NullPointerException e) {
+                throw new RequiredFieldException(animalDto.getState().toString());
+            }
+        }
 
         return new AnimalDto (repository.save(newAnimal));
 
@@ -69,32 +85,44 @@ public class AnimalService {
 
     @Transactional
     public AnimalDto updateAnimal(AnimalDto animalDto) {
-        //busco el animal en la db segun id
-        Animal animalOld = this.repository.findById(animalDto.getIdAnimal()).orElseThrow(() -> new NonExistentAnimalException(animalDto.getIdAnimal().toString()));
-        //verifico si el campo caravana cambio
-        if (animalDto.getCaravanNumber() !=null && !animalOld.getCaravanNumber().equals(animalDto.getCaravanNumber()) ) {
-            //verifico si el nuevo numero ya esta en la db
+        // 1. Buscamos el animal existente
+        Animal animalOld = this.repository.findById(animalDto.getIdAnimal())
+                .orElseThrow(() -> new NonExistentAnimalException(animalDto.getIdAnimal().toString()));
+
+        // 2. Número de caravana (solo actualiza si cambió y no está duplicado)
+        if (animalDto.getCaravanNumber() != null && !animalOld.getCaravanNumber().equals(animalDto.getCaravanNumber())) {
             if (this.repository.getAnimalByCaravanNumber(animalDto.getCaravanNumber()) != null) {
                 throw new AnimalAlreadyExistsException(animalDto.getCaravanNumber());
-            } else {
-                animalOld.setCaravanNumber(animalDto.getCaravanNumber());
             }
+            animalOld.setCaravanNumber(animalDto.getCaravanNumber());
         }
-        if(animalOld.getLastWeight() != animalDto.getLastWeight() && animalDto.getLastWeight() > 0.0) {
+
+        // 3. Peso (solo actualiza si vino en el DTO y es estrictamente mayor a 0)
+        if (animalDto.getLastWeight() != null && animalDto.getLastWeight() > 0.0) {
             animalOld.setLastWeight(animalDto.getLastWeight());
         }
-        //verifico la categoria
-        if(animalDto.getIdCategory() != null) {
-            //si cambio, verifico que exista
-            if(animalOld.getCategory() == null || !animalDto.getIdCategory().equals(animalOld.getCategory().getIdCategory())){
-                Category cat =  this.categoryRepository.findById(animalDto.getIdCategory()).orElseThrow(()-> new NonExistentCategoryException(animalDto.getIdCategory().toString()));
+
+        // 4. Categoría (solo actualiza si la mandaron explícitamente)
+        if (animalDto.getIdCategory() != null) {
+            if (animalOld.getCategory() == null || !animalDto.getIdCategory().equals(animalOld.getCategory().getIdCategory())) {
+                Category cat = this.categoryRepository.findById(animalDto.getIdCategory())
+                        .orElseThrow(() -> new NonExistentCategoryException(animalDto.getIdCategory().toString()));
                 animalOld.setCategory(cat);
             }
-        }else{
-            animalOld.setCategory(null);
         }
-        Animal newAn = this.repository.save(animalOld);
-        return new AnimalDto(newAn);
+
+        // 5. Estado (solo actualiza si vino en el DTO)
+        if (animalDto.getState() != null) {
+            try {
+                State newState = State.valueOf(animalDto.getState().toString().toUpperCase());
+                animalOld.setState(newState);
+            } catch (IllegalArgumentException | NullPointerException e) {
+                throw new RequiredFieldException(animalDto.getState().toString());
+            }
+        }
+
+        Animal updatedAnimal = this.repository.save(animalOld);
+        return new AnimalDto(updatedAnimal);
     }
     @Transactional(readOnly = true)
     public AnimalDto getAnibalByCaravan(Long nro) {

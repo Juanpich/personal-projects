@@ -14,12 +14,16 @@ export interface LoteDto {
   cantAnimals: number | null; // hoy el backend lo devuelve null
 }
 
+export type AnimalState = "ACTIVO" | "VENTA" | "MUERTE";
+
 export interface AnimalDto {
   idAnimal: number | null;
   caravanNumber: number;
   creationDate: string | null; // ISO date (LocalDate)
   lastWeight: number;
   idCategory: number | null;
+  idLote: number | null;
+  state: AnimalState | null; // null en animales cargados antes de existir el estado
 }
 
 export interface ObservationDto {
@@ -40,4 +44,11 @@ export interface CreationObservationDto {
 export interface ApiErrorPayload {
   status: number;
   message: string;
+}
+
+// Usuario tal como lo devuelve GET /users (el password nunca viaja).
+export interface UserDto {
+  idUser: number;
+  username: string;
+  role: string;
 }

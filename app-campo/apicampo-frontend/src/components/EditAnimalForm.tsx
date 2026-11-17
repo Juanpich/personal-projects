@@ -60,7 +60,7 @@ export function EditAnimalForm({ animal, onSaved, onCancel }: Props) {
           <StateSelect
             value={state}
             onChange={setState}
-            emptyLabel={animal.state ? undefined : "Sin estado"}
+            emptyLabel={animal.state ? undefined : "Sin asignar"}
           />
         </Field>
         <Field label="Último peso, kg">

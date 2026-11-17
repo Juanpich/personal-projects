@@ -52,3 +52,13 @@ export interface UserDto {
   username: string;
   role: string;
 }
+
+// Observación que aplica a varios animales a la vez. Ojo con los nombres del
+// backend: "animales" y "descripcion" (en español, sin tilde).
+export interface GroupObservationDto {
+  idGroupObservation: number;
+  title: string;
+  descripcion: string | null;
+  date: string | null; // hoy el backend lo devuelve null
+  animales: AnimalDto[];
+}

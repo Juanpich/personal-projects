@@ -125,7 +125,7 @@ public class AnimalService {
         return new AnimalDto(updatedAnimal);
     }
     @Transactional(readOnly = true)
-    public AnimalDto getAnibalByCaravan(Long nro) {
+    public AnimalDto getAnimalByCaravan(Long nro) {
         Animal an = this.repository.getAnimalByCaravanNumber(nro);
         if(an == null){
             throw new NonExistentAnimalException( " caravan" + nro.toString());

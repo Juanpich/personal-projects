@@ -22,7 +22,7 @@ public class AnimalController {
 
     @GetMapping("/caravan/{nro}")
     public ResponseEntity<?> getAnimalByNro(@PathVariable("nro") Long nro) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.service.getAnibalByCaravan(nro));
+        return ResponseEntity.status(HttpStatus.OK).body(this.service.getAnimalByCaravan(nro));
     }
 
     @PostMapping("")

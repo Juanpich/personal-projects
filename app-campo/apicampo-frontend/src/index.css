@@ -10,63 +10,6 @@
   - Alerta:       #C4453A
   - Texto:        #F1EDE4
 */
-/*Normal*/
-/*:root {
-  --color-bg: #181613;
-  --color-surface: #2C2924;
-  --color-surface-2: #3A362F;
-  --color-accent: #D97736;
-  --color-accent-hover: #E88B48;
-  --color-success: #7A9A5B;
-  --color-danger: #D9534F;  
-  --color-text: #F4EFE6;
-  --color-text-muted: #A8A196;
-  --color-border: #524B40;
-}*/
-
-
-/* Estilo Táctico / Ámbar*/
-/*:root {
-  --color-bg: #121212;
-  --color-surface: #1E1E1E;
-  --color-surface-2: #2C2C2C;
-  --color-accent: #FFB000;
-  --color-accent-hover: #FFC107;
-  --color-success: #4CAF50;
-  --color-danger: #FF5252;
-  --color-text: #FFFFFF;
-  --color-text-muted: #B0B0B0;
-  --color-border: #3A3A3A;
-}*/
-
-/*Estilo Marino / Ciber*/
-/*:root {
-  --color-bg: #0A1128;
-  --color-surface: #1B2A4A;
-  --color-surface-2: #273E6B;
-  --color-accent: #00D2FC;
-  --color-accent-hover: #33DBFF;
-  --color-success: #00E676;
-  --color-danger: #FF3D71;
-  --color-text: #F0F4F8;
-  --color-text-muted: #9BA8C0;
-  --color-border: #3A558C;
-}*/
-/*Estilo "Papel Electrónico" o Modo Claro Cálido*/
-/*:root {
-  --color-bg: #F4F1EA;
-  --color-surface: #FFFFFF;
-  --color-surface-2: #E5E0D5;
-  --color-accent: #D35400;
-  --color-accent-hover: #E67E22;
-  --color-success: #27AE60;
-  --color-danger: #C0392B;
-  --color-text: #2C3E50;
-  --color-text-muted: #7F8C8D;
-  --color-border: #D5D0C5;
-}*/
-
-/*Modo claro y oscuro*/
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -78,6 +21,8 @@
   --color-on-solid: #1c1b18; /* texto sobre botones de acento / peligro */
   --color-success: #6b8e4e;
   --color-danger: #c4453a;
+  --color-info: #5b9bd5; /* estado Venta */
+  --color-warning: #d9a82e; /* estado sin asignar */
   --color-text: #f1ede4;
   --color-text-muted: #a89f8f;
   --color-border: #423e35;
@@ -98,11 +43,12 @@
   --color-on-solid: #ffffff;
   --color-success: #4f7a35;
   --color-danger: #b3362b;
+  --color-info: #2b6aa3;
+  --color-warning: #8f6400; /* más oscuro: contraste sobre fondo claro */
   --color-text: #1f1d18;
   --color-text-muted: #6b6354;
   --color-border: #d9d2c3;
 }
-
 
 html,
 body,

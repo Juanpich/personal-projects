@@ -12,6 +12,7 @@ import { ObservationItem } from "./ObservationItem";
 import { DeleteButton } from "./DeleteButton";
 import { AssignLote } from "./AssignLote";
 import { StateBadge } from "./StateBadge";
+import { AnimalGroupObservations } from "./AnimalGroupObservations";
 
 interface Props {
   animal: AnimalDto;
@@ -91,7 +92,7 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
         </div>
         <dl className="grid grid-cols-2 gap-y-2 mt-4 text-sm">
           <dt className="text-[var(--color-text-muted)]">Estado</dt>
-          <dd>{animal.state ? <StateBadge state={animal.state} /> : "—"}</dd>
+          <dd><StateBadge state={animal.state} /></dd>
           <dt className="text-[var(--color-text-muted)]">Categoría</dt>
           <dd>{nameOf(animal.idCategory)}</dd>
           <dt className="text-[var(--color-text-muted)]">Último peso</dt>
@@ -157,6 +158,8 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
           ))}
         </ul>
       </Card>
+
+      <AnimalGroupObservations caravanNumber={animal.caravanNumber} />
     </div>
   );
 }

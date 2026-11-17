@@ -4,6 +4,7 @@ import { Button } from "./ui";
 interface Props {
   onConfirm: () => void;
   label?: string;
+  confirmLabel?: string;
   disabled?: boolean;
 }
 
@@ -12,7 +13,7 @@ interface Props {
  * (nada de window.confirm(), que rompe el estilo de la app), segundo click
  * confirma.
  */
-export function DeleteButton({ onConfirm, label = "Eliminar", disabled = false }: Props) {
+export function DeleteButton({ onConfirm, label = "Eliminar", confirmLabel = "Sí, eliminar", disabled = false }: Props) {
   const [confirming, setConfirming] = useState(false);
 
   if (confirming) {
@@ -26,7 +27,7 @@ export function DeleteButton({ onConfirm, label = "Eliminar", disabled = false }
           onClick={onConfirm}
           disabled={disabled}
         >
-          Sí, eliminar
+          {confirmLabel}
         </Button>
         <Button
           type="button"

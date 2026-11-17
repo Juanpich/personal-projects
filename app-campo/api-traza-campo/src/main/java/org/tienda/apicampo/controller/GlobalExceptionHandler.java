@@ -14,7 +14,8 @@ public class GlobalExceptionHandler {
             NonExistentCategoryException.class,
             NonExistentObservationException.class,
             NonExistentLoteException.class,
-            NonExistentUserException.class})            // ← faltaba
+            NonExistentUserException.class,
+            NonExistentGroupObservationException.class})
     public ResponseEntity<String> handleNotFound(RuntimeException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }

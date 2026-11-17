@@ -8,6 +8,7 @@ import { AnimalsListPage } from "./pages/AnimalsListPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { LotesPage } from "./pages/LotesPage";
 import { UsersPage } from "./pages/UsersPage";
+import { GroupObservationsPage } from "./pages/GroupObservationsPage";
 
 export default function App() {
   return (
@@ -61,6 +62,16 @@ export default function App() {
               <ProtectedRoute>
                 <Layout>
                   <UsersPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/obs-grupales"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <GroupObservationsPage />
                 </Layout>
               </ProtectedRoute>
             }

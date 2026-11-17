@@ -4,12 +4,14 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = "category")
+@ToString(exclude = {"category", "lote", "groupObservation"})
 @NoArgsConstructor
 public class Animal {
     @Id
@@ -29,6 +31,10 @@ public class Animal {
 
     private LocalDate creationDate;
     @Enumerated(EnumType.STRING)
+
+    @ManyToMany(mappedBy = "animales")
+    private List<GroupObservation> groupObservation = new ArrayList<>();
+
     private State state;
 
     private Double lastWeight;

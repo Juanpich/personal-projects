@@ -9,8 +9,11 @@ export interface ChangeRoleRequest {
 export const usersApi = {
   // Solo ENCARGADO.
   getAll: async (): Promise<UserDto[]> => {
-    const { data } = await apiClient.get<UserDto[]>("/users");
-    return data;
+    const { data } = await apiClient.get<unknown>("/users");
+    // Si el backend devolviera otra forma (por ejemplo una página con "content"),
+    // mejor fallar con un mensaje claro que mostrar una lista vacía sin explicación.
+    if (!Array.isArray(data)) throw new Error("Respuesta inesperada de GET /users");
+    return data as UserDto[];
   },
 
   // Solo ENCARGADO. 404 si el usuario no existe.

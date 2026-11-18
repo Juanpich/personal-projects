@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
-        <span className="font-bold text-lg">API Campo</span>
+        <span className="font-bold text-lg">Traza Campo</span>
         <div className="flex items-center gap-1">
           <ThemeToggle />
           {username && (

@@ -30,4 +30,14 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
     boolean existsByCategory_IdCategory(Long id);
 
     boolean existsByLote_IdLote(Long id);
+
+    @Query(
+            """
+            SELECT count(*)
+            FROM Animal a JOIN a.lote l
+            where l.idLote = :id
+            GROUP BY a.lote
+            """
+    )
+    Integer cantAnimalPerLote(Long id);
 }

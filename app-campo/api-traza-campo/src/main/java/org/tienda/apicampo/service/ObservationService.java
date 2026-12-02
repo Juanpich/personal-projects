@@ -48,7 +48,7 @@ public class ObservationService {
             observation.setDescription(observationDto.getDescription());
         }
         if(observationDto.getWeight()  != null) {
-            //TODO debo cargar el ultimo peso
+            animal.setLastWeight(observationDto.getWeight());
             observation.setWeight(observationDto.getWeight());
         }
         Observation newOb = this.repository.save(observation);

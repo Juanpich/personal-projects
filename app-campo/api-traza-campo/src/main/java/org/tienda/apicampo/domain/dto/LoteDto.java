@@ -23,6 +23,13 @@ public class LoteDto {
         this.creationDate = lote.getCreationDate();
         this.cantAnimals = null;
     }
+    public LoteDto(Lote lote, Integer cantAnimals) {
+        this.id = lote.getIdLote();
+        this.name = lote.getName();
+        this.description = lote.getDescription();
+        this.creationDate = lote.getCreationDate();
+        this.cantAnimals = cantAnimals;
+    }
 
 
 }

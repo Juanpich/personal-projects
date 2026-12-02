@@ -19,15 +19,22 @@ public class LoteService {
     public LoteService(LoteRepository loteRepository,  AnimalRepository animalRepository) {
         this.repository = loteRepository;
         this.animalRepository = animalRepository;
+
     }
     @Transactional(readOnly = true)
     public List<LoteDto> getAllLote() {
-        //TODO contar los animales y cargar a cada dto, se puede hacer desde el repository
-        return this.repository.findAll().stream().map(LoteDto::new).toList();
+
+        List<LoteDto> lotes = this.repository.findAll().stream().map(LoteDto::new).toList();
+        for (LoteDto loteDto : lotes) {
+            Integer cant = this.animalRepository.cantAnimalPerLote(loteDto.getId());
+            loteDto.setCantAnimals(cant);
+        }
+        return lotes;
     }
     public LoteDto findById(Long id) {
-        //TODO contar los animales y cargar al dto
-        return this.repository.findById(id).map(LoteDto::new).orElseThrow(()-> new NonExistentCategoryException(id.toString()));
+        LoteDto lote= this.repository.findById(id).map(LoteDto::new).orElseThrow(()-> new NonExistentCategoryException(id.toString()));
+        lote.setCantAnimals(this.animalRepository.cantAnimalPerLote(lote.getId()));
+        return lote;
     }
 
     public LoteDto createLote(LoteDto lt) {

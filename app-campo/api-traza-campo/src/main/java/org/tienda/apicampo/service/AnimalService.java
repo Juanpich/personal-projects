@@ -69,7 +69,7 @@ public class AnimalService {
         if(animalDto.getLastWeight() != 0.0 ){
             newAnimal.setLastWeight(animalDto.getLastWeight());
         }
-        //TODO si el estado es null asignar activo
+
         if(animalDto.getState() != null) {
             try {
                 State newState = State.valueOf(animalDto.getState().toString().toUpperCase());
@@ -77,6 +77,8 @@ public class AnimalService {
             } catch (IllegalArgumentException | NullPointerException e) {
                 throw new RequiredFieldException(animalDto.getState().toString());
             }
+        }else {
+            newAnimal.setState(State.ACTIVO);
         }
 
         return new AnimalDto (repository.save(newAnimal));

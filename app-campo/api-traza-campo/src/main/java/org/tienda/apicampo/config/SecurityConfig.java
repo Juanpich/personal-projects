@@ -41,7 +41,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors(Customizer.withDefaults()); // ← agregar esta línea
+        http.cors(Customizer.withDefaults()); //
         http.csrf(AbstractHttpConfigurer::disable);
 
         http.sessionManagement(s ->

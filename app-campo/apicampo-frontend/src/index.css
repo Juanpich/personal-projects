@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/*
+  Paleta pensada para uso a la intemperie: alto contraste para leerse bajo
+  sol directo, acentos cálidos sobre fondo oscuro tipo "cuero curtido".
+  - Fondo base:   #1C1B18 (casi negro, cálido)
+  - Superficie:   #2A2822
+  - Acento:       #C97C3D (cobre/óxido — caravana de animal)
+  - Éxito:        #6B8E4E (verde pasto apagado)
+  - Alerta:       #C4453A
+  - Texto:        #F1EDE4
+*/
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #1c1b18;
+  --color-surface: #2a2822;
+  --color-surface-2: #34312a;
+  --color-accent: #c97c3d;
+  --color-accent-hover: #d98f52;
+  --color-on-solid: #1c1b18; /* texto sobre botones de acento / peligro */
+  --color-success: #6b8e4e;
+  --color-danger: #c4453a;
+  --color-info: #5b9bd5; /* estado Venta */
+  --color-warning: #d9a82e; /* estado sin asignar */
+  --color-text: #f1ede4;
+  --color-text-muted: #a89f8f;
+  --color-border: #423e35;
+}
+
+/*
+  Tema claro: mismos nombres de variable, así ningún componente cambia.
+  Acento y peligro más oscuros para mantener contraste sobre fondo claro,
+  con texto blanco encima.
+*/
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f6f3ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #efeadf;
+  --color-accent: #a8561a;
+  --color-accent-hover: #934a14;
+  --color-on-solid: #ffffff;
+  --color-success: #4f7a35;
+  --color-danger: #b3362b;
+  --color-info: #2b6aa3;
+  --color-warning: #8f6400; /* más oscuro: contraste sobre fondo claro */
+  --color-text: #1f1d18;
+  --color-text-muted: #6b6354;
+  --color-border: #d9d2c3;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Foco visible siempre — clave en una app que se usa con guantes y sol fuerte */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

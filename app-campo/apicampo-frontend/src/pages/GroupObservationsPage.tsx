@@ -7,7 +7,8 @@ import { Button, Card, Banner, Field, inputClass } from "../components/ui";
 import { GroupObservationItem } from "../components/GroupObservationItem";
 
 export function GroupObservationsPage() {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const canCreate = can("groupObservation.create");
   const [items, setItems] = useState<GroupObservationDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export function GroupObservationsPage() {
               className={inputClass}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              disabled={!canWrite}
+              disabled={!canCreate}
             />
           </Field>
           <Field label="Descripción (opcional)">
@@ -72,10 +73,10 @@ export function GroupObservationsPage() {
               rows={2}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              disabled={!canWrite}
+              disabled={!canCreate}
             />
           </Field>
-          <Button type="submit" className="w-full" disabled={creating || !title.trim() || !canWrite}>
+          <Button type="submit" className="w-full" disabled={creating || !title.trim() || !canCreate}>
             {creating ? "Creando…" : "Crear observación grupal"}
           </Button>
         </form>
@@ -84,9 +85,9 @@ export function GroupObservationsPage() {
             <Banner kind="error">{createError}</Banner>
           </div>
         )}
-        {!canWrite && (
+        {!canCreate && (
           <p className="text-xs text-[var(--color-text-muted)] mt-2">
-            Tu cuenta tiene permisos de solo lectura.
+            No tenés permiso para crear observaciones grupales.
           </p>
         )}
       </Card>

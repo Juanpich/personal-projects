@@ -14,7 +14,8 @@ interface Props {
 const toValue = (idLote: number | null) => (idLote != null ? String(idLote) : "");
 
 export function AssignLote({ animal, onUpdated }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const allowed = can("animal.assignLote");
   const [value, setValue] = useState(toValue(animal.idLote));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,14 +46,14 @@ export function AssignLote({ animal, onUpdated }: Props) {
       <span className="block text-sm text-[var(--color-text-muted)] mb-1.5">Lote</span>
       <div className="flex gap-2">
         <div className="flex-1">
-          <LoteSelect value={value} onChange={setValue} disabled={!canWrite || saving} />
+          <LoteSelect value={value} onChange={setValue} disabled={!allowed || saving} />
         </div>
         <Button
           type="button"
           variant="secondary"
           onClick={handleMove}
-          disabled={!changed || saving || !canWrite}
-          title={!canWrite ? "Necesitás permisos de encargado" : undefined}
+          disabled={!changed || saving || !allowed}
+          title={!allowed ? "No tenés permiso para esta acción" : undefined}
         >
           {saving ? "Moviendo…" : "Mover"}
         </Button>

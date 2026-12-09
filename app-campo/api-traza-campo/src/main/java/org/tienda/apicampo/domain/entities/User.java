@@ -15,6 +15,12 @@ public class User {
     @EqualsAndHashCode.Include
     private Long idUser;
 
+    @Column(unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
     @Column(nullable = false, unique = true)
     private String username;
 

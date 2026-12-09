@@ -1,11 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
 import { groupObservationsApi } from "../api/groupObservations";
-import { extractErrorMessage } from "../api/client";
+import { animalsApi } from "../api/animals";
+import { extractErrorMessage, getStatusCode } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import type { GroupObservationDto } from "../types";
+import type { AnimalDto, GroupObservationDto } from "../types";
 import { Button, Banner, Field, inputClass } from "./ui";
 import { DeleteButton } from "./DeleteButton";
+import { AuditInfo } from "./AuditInfo";
 import { StateBadge } from "./StateBadge";
+import { AnimalNotFoundPrompt } from "./AnimalNotFoundPrompt";
+import { CreateAnimalForm } from "./CreateAnimalForm";
 
 interface Props {
   item: GroupObservationDto;
@@ -14,13 +18,18 @@ interface Props {
 }
 
 export function GroupObservationItem({ item, onChanged, onDeleted }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const canEdit = can("groupObservation.edit");
+  const canDelete = can("groupObservation.delete");
+  const canManage = can("groupObservation.manageAnimals");
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
   const [descripcion, setDescripcion] = useState(item.descripcion ?? "");
   const [caravan, setCaravan] = useState("");
   const [busy, setBusy] = useState(false);
+  const [missingCaravan, setMissingCaravan] = useState<string | null>(null); // caravana leída que no existe
+  const [creatingAnimal, setCreatingAnimal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const caravanRef = useRef<HTMLInputElement>(null);
 
@@ -69,13 +78,51 @@ export function GroupObservationItem({ item, onChanged, onDeleted }: Props) {
       setError("Ese animal ya está en el grupo");
       return;
     }
-    const ok = await run(async () => {
+    setBusy(true);
+    setError(null);
+    setMissingCaravan(null);
+    setCreatingAnimal(false);
+    try {
+      // Primero se verifica que el animal exista: así un 404 acá significa
+      // inequívocamente "no existe esa caravana" y se ofrece crearla.
+      try {
+        await animalsApi.getByCaravan(number);
+      } catch (err) {
+        if (getStatusCode(err) === 404) {
+          setMissingCaravan(caravan);
+          return;
+        }
+        throw err;
+      }
       await groupObservationsApi.associate(id, number);
       onChanged(await groupObservationsApi.getById(id));
-    }, "No se pudo agregar el animal");
-    if (ok) {
       setCaravan("");
       caravanRef.current?.focus(); // listo para escanear el siguiente
+    } catch (err) {
+      setError(extractErrorMessage(err, "No se pudo agregar el animal"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const dismissMissing = () => {
+    setMissingCaravan(null);
+    setCreatingAnimal(false);
+    setCaravan("");
+    caravanRef.current?.focus();
+  };
+
+  // Animal recién creado desde acá: se suma al grupo en el mismo paso.
+  const handleAnimalCreated = async (animal: AnimalDto) => {
+    setMissingCaravan(null);
+    setCreatingAnimal(false);
+    const ok = await run(async () => {
+      await groupObservationsApi.associate(id, animal.caravanNumber);
+      onChanged(await groupObservationsApi.getById(id));
+    }, "El animal se creó, pero no se pudo agregar al grupo");
+    if (ok) {
+      setCaravan("");
+      caravanRef.current?.focus();
     }
   };
 
@@ -142,20 +189,21 @@ export function GroupObservationItem({ item, onChanged, onDeleted }: Props) {
                   <span className="text-[var(--color-text-muted)]">Sin descripción.</span>
                 )}
               </p>
+              <AuditInfo entity={item} />
               <div className="flex items-center gap-3">
                 <Button
                   variant="secondary"
                   className="!py-1.5 !px-3 text-sm"
                   onClick={() => setEditing(true)}
-                  disabled={!canWrite || busy}
-                  title={!canWrite ? "Necesitás permisos de encargado" : undefined}
+                  disabled={!canEdit || busy}
+                  title={!canEdit ? "No tenés permiso para esta acción" : undefined}
                 >
                   Editar
                 </Button>
                 <DeleteButton
                   label="Eliminar observación"
                   onConfirm={handleDelete}
-                  disabled={!canWrite || busy}
+                  disabled={!canDelete || busy}
                 />
               </div>
             </>
@@ -180,17 +228,35 @@ export function GroupObservationItem({ item, onChanged, onDeleted }: Props) {
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="N° de caravana (escaneá o escribí)"
-                disabled={!canWrite || busy}
+                disabled={!canManage || busy}
               />
               <Button
                 type="button"
                 variant="secondary"
                 onClick={handleAddAnimal}
-                disabled={!caravan || busy || !canWrite}
+                disabled={!caravan || busy || !canManage}
               >
                 Agregar
               </Button>
             </div>
+
+            {missingCaravan && (
+              <div className="mb-3">
+                {creatingAnimal ? (
+                  <CreateAnimalForm
+                    caravanNumber={missingCaravan}
+                    onCreated={handleAnimalCreated}
+                    onCancel={dismissMissing}
+                  />
+                ) : (
+                  <AnimalNotFoundPrompt
+                    caravan={missingCaravan}
+                    onCreate={() => setCreatingAnimal(true)}
+                    onDismiss={dismissMissing}
+                  />
+                )}
+              </div>
+            )}
 
             {item.animales.length === 0 ? (
               <p className="text-sm text-[var(--color-text-muted)]">Todavía no tiene animales asociados.</p>
@@ -209,7 +275,7 @@ export function GroupObservationItem({ item, onChanged, onDeleted }: Props) {
                       label="Quitar"
                       confirmLabel="Sí, quitar"
                       onConfirm={() => handleRemoveAnimal(a.caravanNumber)}
-                      disabled={!canWrite || busy}
+                      disabled={!canManage || busy}
                     />
                   </li>
                 ))}

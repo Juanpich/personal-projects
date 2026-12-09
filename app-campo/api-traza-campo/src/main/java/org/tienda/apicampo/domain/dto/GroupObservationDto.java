@@ -11,6 +11,7 @@ import org.tienda.apicampo.domain.entities.Animal;
 import org.tienda.apicampo.domain.entities.GroupObservation;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +24,9 @@ public class GroupObservationDto {
     private String title;
     private String descripcion;
     private List<AnimalDto> animales = new ArrayList<>();
+    private String createdBy;
+    private String lastModifiedBy;
+    private LocalDateTime lastModifiedAt;
     public GroupObservationDto(Long idGroupObservation, LocalDate date, String title, String descripcion) {
         this.idGroupObservation = idGroupObservation;
         this.date = date;
@@ -37,6 +41,9 @@ public class GroupObservationDto {
         this.animales = groupObservation.getAnimales() != null
                 ? groupObservation.getAnimales().stream().map(AnimalDto::new).toList()
                 : List.of();
+        this.createdBy = groupObservation.getCreatedBy();
+        this.lastModifiedBy = groupObservation.getLastModifiedBy();
+        this.lastModifiedAt = groupObservation.getLastModifiedAt();
     }
 
 }

@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @ToString(exclude = "animales")
 
-public class GroupObservation {
+public class GroupObservation extends AuditableEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

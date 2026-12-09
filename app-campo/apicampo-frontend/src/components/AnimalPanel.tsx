@@ -10,6 +10,7 @@ import { ObservationForm } from "./ObservationForm";
 import { EditAnimalForm } from "./EditAnimalForm";
 import { ObservationItem } from "./ObservationItem";
 import { DeleteButton } from "./DeleteButton";
+import { AuditInfo } from "./AuditInfo";
 import { AssignLote } from "./AssignLote";
 import { StateBadge } from "./StateBadge";
 import { AnimalGroupObservations } from "./AnimalGroupObservations";
@@ -22,7 +23,9 @@ interface Props {
 }
 
 export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const canEdit = can("animal.edit");
+  const canDelete = can("animal.delete");
   const { nameOf } = useCategories();
   const [editing, setEditing] = useState(false);
   const [observations, setObservations] = useState<ObservationDto[]>([]);
@@ -101,6 +104,8 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
           <dd>{animal.creationDate ?? "—"}</dd>
         </dl>
 
+        <AuditInfo entity={animal} className="mt-3" />
+
         <AssignLote animal={animal} onUpdated={onUpdated} />
 
         <div className="flex gap-3 mt-4">
@@ -108,15 +113,15 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
             variant="secondary"
             onClick={() => setEditing(true)}
             className="flex-1"
-            disabled={!canWrite}
-            title={!canWrite ? "Necesitás permisos de encargado" : undefined}
+            disabled={!canEdit}
+            title={!canEdit ? "No tenés permiso para esta acción" : undefined}
           >
             Editar animal
           </Button>
           <DeleteButton
             label="Eliminar animal"
             onConfirm={handleDeleteAnimal}
-            disabled={!canWrite || deletingAnimal}
+            disabled={!canDelete || deletingAnimal}
           />
         </div>
         {deleteAnimalError && (
@@ -124,9 +129,9 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
             <Banner kind="error">{deleteAnimalError}</Banner>
           </div>
         )}
-        {!canWrite && (
+        {!canEdit && !canDelete && (
           <p className="text-xs text-[var(--color-text-muted)] mt-2">
-            Tu cuenta tiene permisos de solo lectura.
+            No tenés permiso para modificar este animal.
           </p>
         )}
       </Card>

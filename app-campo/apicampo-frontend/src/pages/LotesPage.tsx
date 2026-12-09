@@ -5,9 +5,12 @@ import { useAuth } from "../context/AuthContext";
 import { useLotes } from "../hooks/useLotes";
 import { Button, Card, Banner, Field, inputClass } from "../components/ui";
 import { DeleteButton } from "../components/DeleteButton";
+import { AuditInfo } from "../components/AuditInfo";
 
 export function LotesPage() {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const canCreate = can("lote.create");
+  const canDelete = can("lote.delete");
   const { lotes, loading, error, refetch } = useLotes();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -60,7 +63,7 @@ export function LotesPage() {
               placeholder="Ej. Lote 1"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              disabled={!canWrite}
+              disabled={!canCreate}
             />
           </Field>
           <Field label="Descripción (opcional)">
@@ -68,10 +71,10 @@ export function LotesPage() {
               className={inputClass}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              disabled={!canWrite}
+              disabled={!canCreate}
             />
           </Field>
-          <Button type="submit" className="w-full" disabled={creating || !name.trim() || !canWrite}>
+          <Button type="submit" className="w-full" disabled={creating || !name.trim() || !canCreate}>
             {creating ? "Creando…" : "Crear lote"}
           </Button>
         </form>
@@ -80,9 +83,9 @@ export function LotesPage() {
             <Banner kind="error">{createError}</Banner>
           </div>
         )}
-        {!canWrite && (
+        {!canCreate && (
           <p className="text-xs text-[var(--color-text-muted)] mt-2">
-            Tu cuenta tiene permisos de solo lectura.
+            No tenés permiso para crear lotes.
           </p>
         )}
       </Card>
@@ -106,9 +109,10 @@ export function LotesPage() {
                   Creado el {l.creationDate}
                   {l.cantAnimals != null && ` · ${l.cantAnimals} animales`}
                 </p>
+                <AuditInfo entity={l} className="mt-1" />
               </div>
               <div className="shrink-0">
-                <DeleteButton onConfirm={() => handleDelete(l.id)} disabled={!canWrite} />
+                <DeleteButton onConfirm={() => handleDelete(l.id)} disabled={!canDelete} />
                 {deleteErrorById[l.id] && (
                   <p className="text-xs text-[var(--color-danger)] mt-1 text-right">
                     {deleteErrorById[l.id]}

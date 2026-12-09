@@ -17,6 +17,9 @@ public class ObservationDto {
     private Double weight;
     private String description;
     private LocalDateTime dataTime;
+    private String createdBy;
+    private String lastModifiedBy;
+    private LocalDateTime lastModifiedAt;
 
     public ObservationDto(Observation  observation) {
         this.idObservation = observation.getIdObervation();
@@ -24,5 +27,8 @@ public class ObservationDto {
         this.weight = observation.getWeight();
         this.description = observation.getDescription();
         this.dataTime = observation.getDataTime();
+        this.createdBy = observation.getCreatedBy();
+        this.lastModifiedBy = observation.getLastModifiedBy();
+        this.lastModifiedAt = observation.getLastModifiedAt();
     }
 }

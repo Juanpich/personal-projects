@@ -13,7 +13,7 @@ import java.util.List;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(exclude = {"category", "lote", "groupObservation"})
 @NoArgsConstructor
-public class Animal {
+public class Animal extends AuditableEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
@@ -30,11 +30,12 @@ public class Animal {
     private Lote lote;
 
     private LocalDate creationDate;
-    @Enumerated(EnumType.STRING)
+
 
     @ManyToMany(mappedBy = "animales")
     private List<GroupObservation> groupObservation = new ArrayList<>();
 
+    @Enumerated(EnumType.STRING)
     private State state;
 
     private Double lastWeight;

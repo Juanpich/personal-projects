@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { usersApi } from "../api/users";
 import { extractErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { ROLES, canManageUsers } from "../config/permissions";
+import { ROLES } from "../config/permissions";
 import type { UserDto } from "../types";
 import { Button, Card, Banner, Field, inputClass } from "../components/ui";
 
@@ -12,8 +12,8 @@ const roleLabel = (role: string) => ROLES.find((r) => r.value === role)?.label ?
 const OTHER = "__other__";
 
 export function UsersPage() {
-  const { roles } = useAuth();
-  const allowed = canManageUsers(roles);
+  const { can } = useAuth();
+  const allowed = can("user.changeRole");
 
   const [users, setUsers] = useState<UserDto[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { ROLES, canManageUsers } from "../config/permissions";
+import { ROLES } from "../config/permissions";
 import { Button } from "./ui";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -15,14 +15,14 @@ const tabs: { to: string; label: string; end?: boolean; manageUsersOnly?: boolea
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { logout, roles, username } = useAuth();
+  const { logout, roles, username, can } = useAuth();
   const roleLabel = ROLES.find((r) => r.value === roles[0])?.label ?? roles[0];
-  const visibleTabs = tabs.filter((t) => !t.manageUsersOnly || canManageUsers(roles));
+  const visibleTabs = tabs.filter((t) => !t.manageUsersOnly || can("user.changeRole"));
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
-        <span className="font-bold text-lg">Traza Campo</span>
+        <span className="font-bold text-lg">API Campo</span>
         <div className="flex items-center gap-1">
           <ThemeToggle />
           {username && (

@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function CreateAnimalForm({ caravanNumber, onCreated, onCancel }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
   const [idCategory, setIdCategory] = useState<string>("");
   const [state, setState] = useState<AnimalState>("ACTIVO");
   const [lastWeight, setLastWeight] = useState<string>("");
@@ -68,7 +68,7 @@ export function CreateAnimalForm({ caravanNumber, onCreated, onCancel }: Props) 
         )}
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={submitting || !canWrite} className="flex-1">
+          <Button type="submit" disabled={submitting || !can("animal.create")} className="flex-1">
             {submitting ? "Creando…" : "Crear animal"}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>

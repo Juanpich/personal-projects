@@ -8,6 +8,7 @@ import org.tienda.apicampo.domain.entities.Category;
 import org.tienda.apicampo.domain.entities.State;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -21,17 +22,23 @@ public class AnimalDto {
     private Long idCategory;
     private Long idLote;
     private State state;
+    private String createdBy;
+    private String lastModifiedBy;
+    private LocalDateTime lastModifiedAt;
 
     public AnimalDto(Animal animal){
         this.idAnimal = animal.getIdAnimal();
         this.caravanNumber = animal.getCaravanNumber();
         this.creationDate = animal.getCreationDate();
-        this.lastWeight = animal.getLastWeight();
+        this.lastWeight = (animal.getLastWeight() != null) ?  animal.getLastWeight() : 0.0;
         this.idCategory = (animal.getCategory() != null)
                 ? animal.getCategory().getIdCategory()
                 : null;
         this.idLote = (animal.getLote() != null)?animal.getLote().getIdLote():null;
         this.state = animal.getState();
+        this.createdBy = animal.getCreatedBy();
+        this.lastModifiedBy = animal.getLastModifiedBy();
+        this.lastModifiedAt = animal.getLastModifiedAt();
     }
 }
 

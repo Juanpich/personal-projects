@@ -66,9 +66,10 @@ public class AnimalService {
         }
         newAnimal.setCaravanNumber(animalDto.getCaravanNumber());
 
-        if(animalDto.getLastWeight() != 0.0 ){
+        if(animalDto.getLastWeight() != null ){
             newAnimal.setLastWeight(animalDto.getLastWeight());
-        }
+        }else
+            newAnimal.setLastWeight(0.0);
 
         if(animalDto.getState() != null) {
             try {

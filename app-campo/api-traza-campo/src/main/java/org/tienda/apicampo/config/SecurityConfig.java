@@ -64,6 +64,10 @@ public class SecurityConfig {
                 // ===== PÚBLICO =====
                 .requestMatchers(HttpMethod.POST, "/authenticate").permitAll()
                 .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                .requestMatchers(HttpMethod.POST, "/users/verify-email").permitAll()
+                .requestMatchers(HttpMethod.POST, "/users/resend-verification").permitAll()
+                .requestMatchers(HttpMethod.POST, "/users/forgot-password").permitAll()
+                .requestMatchers(HttpMethod.POST, "/users/reset-password").permitAll()
 
                 // ===== USERS =====
                 .requestMatchers(HttpMethod.GET,    "/users").hasAnyAuthority("ENCARGADO")
@@ -123,7 +127,9 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of(
                 "http://localhost:5173",
-                "http://192.168.18.*:5173"
+                "http://192.168.18.*:5173",
+                "http://192.168.0.*",
+                "https://*.trycloudflare.com"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));

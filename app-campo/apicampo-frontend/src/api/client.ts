@@ -2,7 +2,22 @@ import axios, { AxiosError } from "axios";
 import { getAuthToken, clearAuthToken, SESSION_EXPIRED_EVENT } from "../context/AuthContext";
 
 // La URL base se define por variable de entorno (.env / .env.production).
-const baseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+// VITE_API_URL es el nombre nuevo (en producción: "/api"). VITE_API_BASE_URL
+// se sigue aceptando para que un .env anterior no deje de andar.
+const baseURL =
+  import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /**
+     * Endpoints públicos (login, registro, confirmar email, recuperar contraseña):
+     * no mandan el header Authorization y un 401/498 no se toma como "sesión
+     * vencida". Sin esto, un token viejo guardado en el navegador hace que el
+     * backend responda 498 aun en rutas públicas.
+     */
+    skipAuth?: boolean;
+  }
+}
 
 export const apiClient = axios.create({
   baseURL,
@@ -13,7 +28,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   const token = getAuthToken();
-  if (token) {
+  if (token && !config.skipAuth) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -33,9 +48,9 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     const status = error.response?.status;
-    const isAuthEndpoint = error.config?.url?.includes("/authenticate");
+    const isPublicCall = error.config?.skipAuth || error.config?.url?.includes("/authenticate");
 
-    if ((status === 401 || status === 498) && !isAuthEndpoint) {
+    if ((status === 401 || status === 498) && !isPublicCall) {
       clearAuthToken();
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }

@@ -11,7 +11,8 @@ interface Props {
 }
 
 export function ObservationForm({ idAnimal, onCreated }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const allowed = can("observation.create");
   const [weight, setWeight] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -70,8 +71,8 @@ export function ObservationForm({ idAnimal, onCreated }: Props) {
         </div>
       )}
 
-      <Button type="submit" disabled={submitting || !canWrite} className="w-full">
-        {submitting ? "Guardando…" : !canWrite ? "Solo lectura" : "Guardar observación"}
+      <Button type="submit" disabled={submitting || !allowed} className="w-full">
+        {submitting ? "Guardando…" : !allowed ? "Sin permiso" : "Guardar observación"}
       </Button>
     </form>
   );

@@ -73,9 +73,9 @@ public class TokenProvider {
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
 
-        UserPrincipal principal = new UserPrincipal(
-                new UserDto(username, null, Role.valueOf(authorities.iterator().next().getAuthority()))
-        );
+        UserDto dto = new UserDto(username, null, Role.valueOf(authorities.iterator().next().getAuthority()));
+        dto.setEmailVerified(true);
+        UserPrincipal principal = new UserPrincipal(dto);
 
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { animalsApi } from "../api/animals";
 import { extractErrorMessage, getStatusCode } from "../api/client";
-import { useAuth } from "../context/AuthContext";
 import type { AnimalDto } from "../types";
 import { EidScannerInput } from "../components/EidScannerInput";
 import { AnimalPanel } from "../components/AnimalPanel";
 import { CreateAnimalForm } from "../components/CreateAnimalForm";
-import { Button, Card, Banner } from "../components/ui";
+import { Banner } from "../components/ui";
+import { AnimalNotFoundPrompt } from "../components/AnimalNotFoundPrompt";
 
 type Status =
   | { kind: "idle" }
@@ -17,7 +17,6 @@ type Status =
   | { kind: "error"; message: string };
 
 export function HomePage() {
-  const { canWrite } = useAuth();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const reset = () => setStatus({ kind: "idle" });
@@ -62,29 +61,11 @@ export function HomePage() {
       <EidScannerInput onScan={handleScan} loading={status.kind === "loading"} />
 
       {status.kind === "not-found" && (
-        <Card>
-          <p className="mb-4">
-            No existe ningún animal con la caravana <strong className="font-mono">{status.caravan}</strong>.
-          </p>
-          <div className="flex gap-3">
-            <Button
-              className="flex-1"
-              onClick={() => setStatus({ kind: "creating", caravan: status.caravan })}
-              disabled={!canWrite}
-              title={!canWrite ? "Necesitás permisos de encargado" : undefined}
-            >
-              Crear animal
-            </Button>
-            <Button variant="secondary" onClick={reset}>
-              No hacer nada
-            </Button>
-          </div>
-          {!canWrite && (
-            <p className="text-xs text-[var(--color-text-muted)] mt-3">
-              Tu cuenta tiene permisos de solo lectura.
-            </p>
-          )}
-        </Card>
+        <AnimalNotFoundPrompt
+          caravan={status.caravan}
+          onCreate={() => setStatus({ kind: "creating", caravan: status.caravan })}
+          onDismiss={reset}
+        />
       )}
 
       {status.kind === "error" && (

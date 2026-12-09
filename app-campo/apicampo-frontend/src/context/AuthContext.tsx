@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from "react";
 import { authApi } from "../api/auth";
-import { extractErrorMessage } from "../api/client";
+import { extractErrorMessage, getStatusCode } from "../api/client";
 import { rolesFromToken, usernameFromToken } from "../utils/jwt";
-import { hasWriteAccess } from "../config/permissions";
+import { isAllowed, type Action } from "../config/permissions";
 
 /**
  * Autenticación real contra POST /authenticate (JWT).
@@ -37,9 +37,11 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   username: string | null;
   roles: string[];
-  canWrite: boolean;
+  can: (action: Action) => boolean;
   loading: boolean;
   error: string | null;
+  // true si el último login falló con 403: el email todavía no está confirmado.
+  emailNotVerified: boolean;
   sessionMessage: string | null;
   login: (userName: string, password: string) => Promise<boolean>;
   logout: () => void;
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(getAuthToken());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailNotVerified, setEmailNotVerified] = useState(false);
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
 
   const logout = useCallback(() => {
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (userName: string, password: string): Promise<boolean> => {
     setLoading(true);
     setError(null);
+    setEmailNotVerified(false);
     try {
       const newToken = await authApi.login(userName, password);
       setAuthToken(newToken);
@@ -69,7 +73,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSessionMessage(null);
       return true;
     } catch (err) {
-      setError(extractErrorMessage(err, "Usuario o contraseña incorrectos"));
+      const status = getStatusCode(err);
+      setEmailNotVerified(status === 403);
+      setError(
+        extractErrorMessage(
+          err,
+          status === 403 ? "Tenés que confirmar tu email antes de ingresar." : "Usuario o contraseña incorrectos"
+        )
+      );
       return false;
     } finally {
       setLoading(false);
@@ -89,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const username = useMemo(() => usernameFromToken(token), [token]);
   const roles = useMemo(() => (token ? rolesFromToken(token) : []), [token]);
-  const canWrite = useMemo(() => hasWriteAccess(roles), [roles]);
+  const can = useCallback((action: Action) => isAllowed(roles, action), [roles]);
   const isAuthenticated = token !== null;
 
   return (
@@ -99,9 +110,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         username,
         roles,
-        canWrite,
+        can,
         loading,
         error,
+        emailNotVerified,
         sessionMessage,
         login,
         logout,

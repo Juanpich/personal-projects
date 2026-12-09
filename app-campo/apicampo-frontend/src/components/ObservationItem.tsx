@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import type { ObservationDto } from "../types";
 import { Banner } from "./ui";
 import { DeleteButton } from "./DeleteButton";
+import { AuditInfo } from "./AuditInfo";
 
 interface Props {
   observation: ObservationDto;
@@ -12,7 +13,7 @@ interface Props {
 }
 
 export function ObservationItem({ observation, onDeleted }: Props) {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +50,7 @@ export function ObservationItem({ observation, onDeleted }: Props) {
           <p className="text-sm">
             {observation.description || <span className="text-[var(--color-text-muted)]">Sin descripción.</span>}
           </p>
+          <AuditInfo entity={observation} className="mt-2" />
           {error && (
             <div className="mt-2">
               <Banner kind="error">{error}</Banner>
@@ -57,7 +59,7 @@ export function ObservationItem({ observation, onDeleted }: Props) {
           <div className="mt-2">
             <DeleteButton
               onConfirm={handleDelete}
-              disabled={deleting || !canWrite}
+              disabled={deleting || !can("observation.delete")}
               label="Eliminar observación"
             />
           </div>

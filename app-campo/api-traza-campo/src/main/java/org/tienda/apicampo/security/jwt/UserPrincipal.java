@@ -17,11 +17,16 @@ public class UserPrincipal implements UserDetails {
     private final String password;
     private final Role role;
 
+    private final boolean emailVerified;
+
     public UserPrincipal(UserDto user) {
         this.email = user.getUsername();
         this.password = user.getPassword();
         this.role = user.getRole();
+        this.emailVerified = user.isEmailVerified();
     }
+    @Override
+    public boolean isEnabled() { return emailVerified; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -44,7 +49,6 @@ public class UserPrincipal implements UserDetails {
     public boolean isAccountNonLocked() { return true; }
     @Override
     public boolean isCredentialsNonExpired() { return true; }
-    @Override
-    public boolean isEnabled() { return true; }
+
 }
 

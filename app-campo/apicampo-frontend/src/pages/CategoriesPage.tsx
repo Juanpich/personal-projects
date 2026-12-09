@@ -5,9 +5,12 @@ import { useAuth } from "../context/AuthContext";
 import { useCategories } from "../hooks/useCategories";
 import { Button, Card, Banner, inputClass } from "../components/ui";
 import { DeleteButton } from "../components/DeleteButton";
+import { AuditInfo } from "../components/AuditInfo";
 
 export function CategoriesPage() {
-  const { canWrite } = useAuth();
+  const { can } = useAuth();
+  const canCreate = can("category.create");
+  const canDelete = can("category.delete");
   const { categories, loading, error, refetch } = useCategories();
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -55,9 +58,9 @@ export function CategoriesPage() {
             placeholder="Nombre, ej. Ternero"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            disabled={!canWrite}
+            disabled={!canCreate}
           />
-          <Button type="submit" disabled={creating || !name.trim() || !canWrite}>
+          <Button type="submit" disabled={creating || !name.trim() || !canCreate}>
             {creating ? "Creando…" : "Crear"}
           </Button>
         </form>
@@ -66,9 +69,9 @@ export function CategoriesPage() {
             <Banner kind="error">{createError}</Banner>
           </div>
         )}
-        {!canWrite && (
+        {!canCreate && (
           <p className="text-xs text-[var(--color-text-muted)] mt-2">
-            Tu cuenta tiene permisos de solo lectura.
+            No tenés permiso para crear categorías.
           </p>
         )}
       </Card>
@@ -83,9 +86,12 @@ export function CategoriesPage() {
         <ul className="divide-y divide-[var(--color-border)]">
           {categories.map((c) => (
             <li key={c.idCategory} className="py-3 flex items-center justify-between gap-3">
-              <span>{c.name}</span>
+              <div className="min-w-0">
+                <span>{c.name}</span>
+                <AuditInfo entity={c} className="mt-0.5" />
+              </div>
               <div>
-                <DeleteButton onConfirm={() => handleDelete(c.idCategory!)} disabled={!canWrite} />
+                <DeleteButton onConfirm={() => handleDelete(c.idCategory!)} disabled={!canDelete} />
                 {deleteErrorById[c.idCategory!] && (
                   <p className="text-xs text-[var(--color-danger)] mt-1 text-right">
                     {deleteErrorById[c.idCategory!]}

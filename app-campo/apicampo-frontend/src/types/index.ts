@@ -1,12 +1,19 @@
 // Tipos espejados de los DTOs del backend (org.tienda.apicampo.domain.dto)
 
-export interface CategoryDto {
+// Campos de auditoría: los completa solo el backend (nunca se envían al crear ni editar).
+export interface AuditFields {
+  createdBy?: string | null;
+  lastModifiedBy?: string | null;
+  lastModifiedAt?: string | null; // ISO LocalDateTime, sin zona horaria
+}
+
+export interface CategoryDto extends AuditFields {
   idCategory: number | null;
   name: string;
 }
 
 // Ojo: a diferencia de categoría (idCategory), el lote viene con el campo `id`.
-export interface LoteDto {
+export interface LoteDto extends AuditFields {
   id: number;
   name: string;
   description: string | null;
@@ -16,7 +23,7 @@ export interface LoteDto {
 
 export type AnimalState = "ACTIVO" | "VENTA" | "MUERTE";
 
-export interface AnimalDto {
+export interface AnimalDto extends AuditFields {
   idAnimal: number | null;
   caravanNumber: number;
   creationDate: string | null; // ISO date (LocalDate)
@@ -26,7 +33,7 @@ export interface AnimalDto {
   state: AnimalState | null; // null en animales cargados antes de existir el estado
 }
 
-export interface ObservationDto {
+export interface ObservationDto extends AuditFields {
   idObservation: number;
   animal: AnimalDto;
   weight: number | null;
@@ -55,7 +62,7 @@ export interface UserDto {
 
 // Observación que aplica a varios animales a la vez. Ojo con los nombres del
 // backend: "animales" y "descripcion" (en español, sin tilde).
-export interface GroupObservationDto {
+export interface GroupObservationDto extends AuditFields {
   idGroupObservation: number;
   title: string;
   descripcion: string | null;

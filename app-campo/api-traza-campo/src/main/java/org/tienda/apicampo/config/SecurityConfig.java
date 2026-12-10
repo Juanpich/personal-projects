@@ -60,32 +60,61 @@ public class SecurityConfig {
                 })
         );
 
-        /**http.authorizeHttpRequests(authz -> authz
-                // Público
-                .requestMatchers(HttpMethod.POST, "/authenticate").permitAll()
-                .requestMatchers(HttpMethod.POST, "/users").permitAll()
+        http.authorizeHttpRequests(auth -> auth
 
-                // Lectura: cualquier usuario autenticado (ESPECTADOR o ENCARGADO)
-                .requestMatchers(HttpMethod.GET, "/animal/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/category/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/observation/**").authenticated()
+         // ===== PÚBLICO =====
+                        .requestMatchers(HttpMethod.POST, "/authenticate").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/verify-email").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/resend-verification").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/forgot-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/reset-password").permitAll()
 
-                // Escritura: solo ENCARGADO
-                .requestMatchers(HttpMethod.POST, "/animal/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.PUT, "/animal/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.DELETE, "/animal/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.POST, "/category/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.DELETE, "/category/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.POST, "/observation/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.DELETE, "/observation/**").hasAuthority("ENCARGADO")
-                .requestMatchers(HttpMethod.PUT, "/users/**").hasAuthority("ENCARGADO")
+         // ===== USERS =====
+         .requestMatchers(HttpMethod.GET,    "/users").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/users").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/users/changeRole").hasAnyAuthority("ENCARGADO")
 
-                .anyRequest().authenticated()
-        );*/
-        http.authorizeHttpRequests(authz -> authz
-                // Público
-                .anyRequest().permitAll()
-        );
+         // ===== CATEGORY =====
+         .requestMatchers(HttpMethod.GET,    "/category").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/category/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/category").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.DELETE, "/category/{id}").hasAnyAuthority("ENCARGADO")
+
+         // ===== LOTE =====
+         .requestMatchers(HttpMethod.GET,    "/lote").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/lote/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/lote").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.DELETE, "/lote/{id}").hasAnyAuthority("ENCARGADO")
+
+         // ===== ANIMAL =====
+         .requestMatchers(HttpMethod.GET,    "/animal").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/animal/caravan/{nro}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/animal").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/animal/{id}").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/animal/{id}/lote").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.DELETE, "/animal/{id}").hasAnyAuthority("ENCARGADO")
+
+         // ===== OBSERVATION =====
+         .requestMatchers(HttpMethod.GET,    "/observation").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/observation/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/observation/animal/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/observation").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.DELETE, "/observation/{id}").hasAnyAuthority("ENCARGADO")
+
+         // ===== GROUP OBSERVATION =====
+         .requestMatchers(HttpMethod.GET,    "/groupObservation").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/groupObservation/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.GET,    "/groupObservation/animal/{caravan}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/groupObservation").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/associate/caravan/{nro}").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/disassociate/caravan/{nro}").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.DELETE, "/groupObservation/{id}").hasAnyAuthority("ENCARGADO")
+
+         // ===== TODO LO DEMÁS (siempre al final) =====
+         .anyRequest().denyAll()
+         );
 
         http.addFilterBefore(new JwtFilter(tokenProvider), UsernamePasswordAuthenticationFilter.class);
 

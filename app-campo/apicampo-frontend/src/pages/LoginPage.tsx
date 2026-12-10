@@ -27,7 +27,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell title="API Campo" subtitle="Iniciá sesión para continuar">
+    <AuthShell title="Traza Campo" subtitle="Iniciá sesión para continuar">
       {sessionMessage && (
         <div className="mb-4">
           <Banner kind="info">

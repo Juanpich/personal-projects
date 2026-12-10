@@ -78,38 +78,38 @@ public class SecurityConfig {
          // ===== CATEGORY =====
          .requestMatchers(HttpMethod.GET,    "/category").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/category/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
-         .requestMatchers(HttpMethod.POST,   "/category").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/category").hasAnyAuthority("ENCARGADO", "PEON")
          .requestMatchers(HttpMethod.DELETE, "/category/{id}").hasAnyAuthority("ENCARGADO")
 
          // ===== LOTE =====
          .requestMatchers(HttpMethod.GET,    "/lote").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/lote/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
-         .requestMatchers(HttpMethod.POST,   "/lote").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/lote").hasAnyAuthority("ENCARGADO", "PEON")
          .requestMatchers(HttpMethod.DELETE, "/lote/{id}").hasAnyAuthority("ENCARGADO")
 
          // ===== ANIMAL =====
          .requestMatchers(HttpMethod.GET,    "/animal").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/animal/caravan/{nro}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
-         .requestMatchers(HttpMethod.POST,   "/animal").hasAnyAuthority("ENCARGADO")
-         .requestMatchers(HttpMethod.PUT,    "/animal/{id}").hasAnyAuthority("ENCARGADO")
-         .requestMatchers(HttpMethod.PUT,    "/animal/{id}/lote").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/animal").hasAnyAuthority("ENCARGADO", "PEON")
+         .requestMatchers(HttpMethod.PUT,    "/animal/{id}").hasAnyAuthority("ENCARGADO", "PEON")
+         .requestMatchers(HttpMethod.PUT,    "/animal/{id}/lote").hasAnyAuthority("ENCARGADO", "PEON")
          .requestMatchers(HttpMethod.DELETE, "/animal/{id}").hasAnyAuthority("ENCARGADO")
 
          // ===== OBSERVATION =====
          .requestMatchers(HttpMethod.GET,    "/observation").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/observation/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/observation/animal/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
-         .requestMatchers(HttpMethod.POST,   "/observation").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/observation").hasAnyAuthority("ENCARGADO", "PEON")
          .requestMatchers(HttpMethod.DELETE, "/observation/{id}").hasAnyAuthority("ENCARGADO")
 
          // ===== GROUP OBSERVATION =====
          .requestMatchers(HttpMethod.GET,    "/groupObservation").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/groupObservation/{id}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
          .requestMatchers(HttpMethod.GET,    "/groupObservation/animal/{caravan}").hasAnyAuthority("ESPECTADOR", "PEON", "ENCARGADO")
-         .requestMatchers(HttpMethod.POST,   "/groupObservation").hasAnyAuthority("ENCARGADO")
-         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}").hasAnyAuthority("ENCARGADO")
-         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/associate/caravan/{nro}").hasAnyAuthority("ENCARGADO")
-         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/disassociate/caravan/{nro}").hasAnyAuthority("ENCARGADO")
+         .requestMatchers(HttpMethod.POST,   "/groupObservation").hasAnyAuthority("ENCARGADO", "PEON")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}").hasAnyAuthority("ENCARGADO", "PEON")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/associate/caravan/{nro}").hasAnyAuthority("ENCARGADO", "PEON")
+         .requestMatchers(HttpMethod.PUT,    "/groupObservation/{id}/disassociate/caravan/{nro}").hasAnyAuthority("ENCARGADO", "PEON")
          .requestMatchers(HttpMethod.DELETE, "/groupObservation/{id}").hasAnyAuthority("ENCARGADO")
 
          // ===== TODO LO DEMÁS (siempre al final) =====

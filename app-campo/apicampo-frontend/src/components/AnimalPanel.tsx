@@ -20,9 +20,10 @@ interface Props {
   onBack: () => void;
   onUpdated: (animal: AnimalDto) => void;
   onDeleted: (idAnimal: number) => void;
+  backLabel?: string; // texto del botón de arriba a la derecha
 }
 
-export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
+export function AnimalPanel({ animal, onBack, onUpdated, onDeleted, backLabel = "← Escanear otro" }: Props) {
   const { can } = useAuth();
   const canEdit = can("animal.edit");
   const canDelete = can("animal.delete");
@@ -70,6 +71,7 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
 
   if (editing) {
     return (
+      <div className="max-w-lg">
       <EditAnimalForm
         animal={animal}
         onCancel={() => setEditing(false)}
@@ -78,11 +80,13 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
           setEditing(false);
         }}
       />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="@container">
+    <div className="space-y-4 @2xl:space-y-0 @2xl:grid @2xl:grid-cols-2 @2xl:gap-4 @2xl:items-start">
       <Card>
         <div className="flex items-start justify-between mb-1">
           <div>
@@ -90,7 +94,7 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
             <p className="text-3xl font-mono font-bold">{animal.caravanNumber}</p>
           </div>
           <Button variant="ghost" onClick={onBack} className="!py-1.5 !px-3 text-sm">
-            ← Escanear otro
+            {backLabel}
           </Button>
         </div>
         <dl className="grid grid-cols-2 gap-y-2 mt-4 text-sm">
@@ -165,6 +169,7 @@ export function AnimalPanel({ animal, onBack, onUpdated, onDeleted }: Props) {
       </Card>
 
       <AnimalGroupObservations caravanNumber={animal.caravanNumber} />
+    </div>
     </div>
   );
 }

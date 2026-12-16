@@ -41,7 +41,7 @@ export default function App() {
             path="/animales"
             element={
               <ProtectedRoute>
-                <Layout>
+                <Layout wide>
                   <AnimalsListPage />
                 </Layout>
               </ProtectedRoute>
@@ -83,7 +83,7 @@ export default function App() {
               <ProtectedRoute>
                 <Layout>
                   <GroupObservationsPage />
-                </Layout>q
+                </Layout>
               </ProtectedRoute>
             }
           />

@@ -14,7 +14,7 @@ const tabs: { to: string; label: string; end?: boolean; manageUsersOnly?: boolea
   { to: "/usuarios", label: "Usuarios", manageUsersOnly: true },
 ];
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const { logout, roles, username, can } = useAuth();
   const roleLabel = ROLES.find((r) => r.value === roles[0])?.label ?? roles[0];
   const visibleTabs = tabs.filter((t) => !t.manageUsersOnly || can("user.changeRole"));
@@ -62,7 +62,13 @@ export function Layout({ children }: { children: ReactNode }) {
         ))}
       </nav>
 
-      <main className="flex-1 px-4 py-6 max-w-lg mx-auto w-full">{children}</main>
+      <main
+        className={`flex-1 px-4 py-6 mx-auto w-full ${
+          wide ? "max-w-lg md:max-w-3xl lg:max-w-6xl" : "max-w-lg"
+        }`}
+      >
+        {children}
+      </main>
     </div>
   );
 }

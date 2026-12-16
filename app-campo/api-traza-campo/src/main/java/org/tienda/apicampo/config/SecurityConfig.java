@@ -127,7 +127,8 @@ public class SecurityConfig {
                 "http://localhost:5173",
                 "http://192.168.18.*:5173",
 		"https://*.trycloudflare.com",
-		"http://127.0.0.1:*"
+		"http://127.0.0.1:*",
+                "https://steering-frayed-observer.ngrok-free.dev"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
